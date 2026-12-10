@@ -1,7 +1,7 @@
 # Roadmap
 
 - **0.1.0-0001:** private prototype verified on DS3615xs; currently deployed; obsolete earlier prototypes discarded.
-- **0.1.0-0002:** reconstruct known-good source, reproducible pinned build, original package icons, improved lifecycle errors and token prechecks; offline tests. Next gates: executable/unit/token-parent integrity research; review supported DSM security mechanisms; validate port conflicts; prove reboot, upgrade preservation, uninstall cleanup and rollback on real hardware; document sanitized evidence; complete upstream notice review. Do not upgrade private production deployment until approved.
+- **0.1.0-0002:** reconstruct known-good source, reproducible pinned build, original package icons, original lifecycle behavior; offline tests and real reproducible builds passed. Next gates: executable/unit/token-parent integrity research; review supported DSM security mechanisms; validate port conflicts; prove reboot, upgrade preservation, uninstall cleanup and rollback on real hardware; document sanitized evidence; complete upstream notice review. Do not upgrade private production deployment until approved.
 - **0.2.0:** authenticated DSM desktop app, Overview, Connections, resource monitoring, service controls, About.
 - **0.3.0:** secure setup wizard, first-run configuration, token rotation and advanced settings; no SSH for normal use.
 - **0.4.0:** diagnostics, log viewer, security dashboard, sandboxing, reliable encryption telemetry, secret-safe exports.
