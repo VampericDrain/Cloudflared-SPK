@@ -12,7 +12,7 @@ from generate_icons import icon
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = json.loads((ROOT / "upstream/cloudflared.json").read_text())
-VERSION = "0.1.0-0002"
+VERSION = "0.1.0-0003"
 
 
 def archive(files, epoch=0, compressed=False):
