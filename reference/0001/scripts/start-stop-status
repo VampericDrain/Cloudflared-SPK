@@ -1,0 +1,12 @@
+#!/bin/sh
+CTL=/usr/syno/bin/synosystemctl
+UNIT=pkguser-CloudflaredSPK.service
+TOKEN=/var/packages/CloudflaredSPK/var/token
+case "$1" in
+ prestart) test -s "$TOKEN" && test -r "$TOKEN" ;;
+ start) test -s "$TOKEN" && test -r "$TOKEN" || exit 1; "$CTL" start "$UNIT" ;;
+ stop) "$CTL" stop "$UNIT" ;;
+ status) STATE=$("$CTL" get-active-status "$UNIT" 2>/dev/null) || exit 4; case "$STATE" in active) exit 0;; inactive) exit 3;; failed) exit 1;; *) exit 4;; esac ;;
+ prestop|log) exit 0 ;;
+ *) exit 1 ;;
+esac

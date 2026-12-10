@@ -1,0 +1,13 @@
+dist/
+.cache/
+__pycache__/
+*.pyc
+.venv/
+*.spk
+*.token
+*.key
+*.pem
+.env
+token
+credentials*.json
+*.log
