@@ -1,8 +1,9 @@
 # Changelog
 
 ## 0.1.0-0002 (unreleased, experimental)
-- Reconstruct hardware-tested 0001 package with original identifier, DSM user resource and exact unit settings.
-- Add SHA-256 pinned upstream verification, deterministic assembly, DSM payload MD5 and release checksum; package icons, lifecycle error messages and token prechecks.
+- Restore exact tested 0001 runtime configuration from original SPK; archive sanitized reference and checksums.
+- Remove untested system resource and network dependency; restore fixed token path, original maintainer and icons. Defer stricter token checks to isolated hardening.
+- Add SHA-256 pinned upstream verification, deterministic assembly, DSM payload MD5 and release checksum; package icons, original lifecycle prechecks.
 - Record historical evidence, security gaps, DSM application requirements and roadmap.
 - Offline mock/packaging tests; actual 0002 install, hardening, upgrade, reboot and uninstall unverified.
 

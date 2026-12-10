@@ -61,7 +61,7 @@ class PackageTest(unittest.TestCase):
                              {"defaults":{"run-as":"package"}, "username":"cloudflared-spk",
                               "groupname":"cloudflared-spk"})
             self.assertEqual(json.load(tf.extractfile("conf/resource")),
-                             {"systemd-unit":{}, "systemd-user-unit":{}})
+                             {"systemd-user-unit":{}})
             unit = tf.extractfile("conf/systemd/pkguser-CloudflaredSPK.service").read().decode()
             for value in ("--no-autoupdate", "--post-quantum", "--token-file ",
                           "127.0.0.1:20247", "Restart=always", "NoNewPrivileges=true", "UMask=0077"):
@@ -70,6 +70,17 @@ class PackageTest(unittest.TestCase):
                 data = tf.extractfile(name).read()
                 self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
                 self.assertEqual(struct.unpack(">II", data[16:24]), (size,size))
+
+    def test_exact_baseline_contract(self):
+        baseline = b.ROOT / "reference/0001"
+        with tarfile.open(fileobj=io.BytesIO(self.fixture_build())) as tf:
+            for name in ("conf/resource", "conf/privilege", "conf/systemd/pkguser-CloudflaredSPK.service", "scripts/start-stop-status"):
+                self.assertEqual(tf.extractfile(name).read(), (baseline / name).read_bytes())
+            actual = tf.extractfile("INFO").read().decode().splitlines()[:-1]
+            expected = (baseline / "INFO").read_text().replace("0.1.0-0001", "0.1.0-0002").splitlines()[:-1]
+            self.assertEqual(actual, expected)
+            for name, digest in [("PACKAGE_ICON.PNG", "a73f146a6f8ea4642d1667049249b99ca12ae2c16d471f12494d2774b4d7bca5"), ("PACKAGE_ICON_256.PNG", "114f96d6320af23d62eefe86c4dd50284220564696dbb3ffc1a6f87c0a447444")]:
+                self.assertEqual(hashlib.sha256(tf.extractfile(name).read()).hexdigest(), digest)
 
     def test_invalid_epoch(self):
         with patch.dict(b.PIN, sha256=hashlib.sha256(self.binary).hexdigest()):
@@ -88,7 +99,7 @@ class LifecycleTest(unittest.TestCase):
         ctl.chmod(0o755)
         self.script = self.root / "script"
         original = (b.ROOT / "packaging/scripts/start-stop-status").read_text()
-        self.script.write_text(original.replace("/usr/syno/bin/synosystemctl", str(ctl)))
+        self.script.write_text(original.replace("/usr/syno/bin/synosystemctl", str(ctl)).replace("/var/packages/CloudflaredSPK/var/token", str(self.root / "token")))
         self.token = self.root / "token"
         self.calls = self.root / "calls"
 
@@ -102,15 +113,15 @@ class LifecycleTest(unittest.TestCase):
         self.assertEqual(self.run_action("start").returncode, 1)
         self.assertFalse(self.calls.exists())
 
-    def test_empty_or_symlink_token_refused(self):
+    def test_empty_token_refused_and_legacy_symlink_behavior(self):
         self.token.touch()
         self.assertEqual(self.run_action("start").returncode, 1)
         self.token.unlink()
         target = self.root / "other"
         target.write_text("mock-fixture")
         self.token.symlink_to(target)
-        self.assertEqual(self.run_action("start").returncode, 1)
-        self.assertFalse(self.calls.exists())
+        self.assertEqual(self.run_action("start").returncode, 0)
+        self.assertTrue(self.calls.exists())
 
     def test_start_stop_only_own_unit(self):
         self.token.write_text("mock-fixture-not-a-real-token")

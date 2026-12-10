@@ -1,39 +1,12 @@
 #!/bin/sh
-# DSM owns the service account and unit registration. Never act on another connector.
 CTL=/usr/syno/bin/synosystemctl
 UNIT=pkguser-CloudflaredSPK.service
-TOKEN="${SYNOPKG_PKGVAR:-/var/packages/CloudflaredSPK/var}/token"
-
-check_token() {
-    if [ -L "$TOKEN" ] || [ ! -f "$TOKEN" ] || [ ! -s "$TOKEN" ] || [ ! -r "$TOKEN" ]; then
-        printf '%s\n' "Cloudflared SPK: configure a readable, nonempty regular token file before starting." >&2
-        return 1
-    fi
-}
-case "${1:-}" in
-    prestart) check_token ;;
-    start)
-        check_token || exit 1
-        "$CTL" start "$UNIT" || {
-            printf '%s\n' "Cloudflared SPK: DSM could not start the package user unit." >&2
-            exit 1
-        }
-        ;;
-    stop)
-        "$CTL" stop "$UNIT" || {
-            printf '%s\n' "Cloudflared SPK: DSM could not stop the package user unit." >&2
-            exit 1
-        }
-        ;;
-    status)
-        STATE=$("$CTL" get-active-status "$UNIT" 2>/dev/null) || exit 4
-        case "$STATE" in
-            active) exit 0 ;;
-            inactive) exit 3 ;;
-            failed) exit 1 ;;
-            *) exit 4 ;;
-        esac
-        ;;
-    prestop|log) exit 0 ;;
-    *) exit 1 ;;
+TOKEN=/var/packages/CloudflaredSPK/var/token
+case "$1" in
+ prestart) test -s "$TOKEN" && test -r "$TOKEN" ;;
+ start) test -s "$TOKEN" && test -r "$TOKEN" || exit 1; "$CTL" start "$UNIT" ;;
+ stop) "$CTL" stop "$UNIT" ;;
+ status) STATE=$("$CTL" get-active-status "$UNIT" 2>/dev/null) || exit 4; case "$STATE" in active) exit 0;; inactive) exit 3;; failed) exit 1;; *) exit 4;; esac ;;
+ prestop|log) exit 0 ;;
+ *) exit 1 ;;
 esac

@@ -3,14 +3,14 @@
 Updated: 2026-12-10. Maintain this file with every milestone. Distinguish observed hardware results, offline tests, proposed changes and unverified assumptions.
 
 ## Project and branch
-Independent unofficial AI-assisted native Synology DSM Cloudflare Tunnel package, Apache-2.0. No Vampyrse branding. Repository: VampericDrain/Cloudflared-SPK. Development branch: development/v0.1.0-0002. Previous source commit: 6c84091ff587459c7426bee80496eb2b00863703. Main remains the initial README/license baseline per previous verification. No public release or production upgrade authorized. This handover commit changes documentation only.
+Independent unofficial AI-assisted native Synology DSM Cloudflare Tunnel package, Apache-2.0. No Vampyrse branding. Repository: VampericDrain/Cloudflared-SPK. Development branch: development/v0.1.0-0002. Previous source commit: 6c84091ff587459c7426bee80496eb2b00863703. Main remains the initial README/license baseline per previous verification. No public release or production upgrade authorized. Baseline correction milestone: source restored to the tested runtime contract; validation pending.
 
 ## Authoritative baseline
 Private working 0.1.0-0001 on DS3615xs, DSM 7.1.1-42962 Update 10, x86_64, kernel 3.10.108, glibc 2.26, systemd 219. Original build script and working SPK supplied by maintainer; previous static inspection reported matching configuration, icons and checksums. Preserve originals privately until sanitized baseline source is archived. Do not reconstruct proven runtime behavior from older notes.
 
 Recorded original SPK SHA256: 57d93a31813a2b2a6658281824e4ec6a01d2db470fa0f5b48098a22610b763ad
 Pinned upstream cloudflared 2026.12.0 linux-amd64 SHA256: 55a73f40dfac9bee4a3bde83d8e8ff9364ba35816c4921adca949dc4fb9ba3ef
-Previous inspection reported payload MD5 and binary SHA256 passed; original archive 20,070,400 bytes and binary 40,420,102 bytes. Recheck original bytes when archiving baseline; these are recorded prior inspection results, not newly measured by this documentation commit.
+Previous inspection reported payload MD5 and binary SHA256 passed; original archive 20,070,400 bytes and binary 40,420,102 bytes. Original archive and binary SHA256 and payload MD5 independently rechecked against supplied SPK on 2026-12-10.
 
 ## Protected runtime contract
 - Package ID CloudflaredSPK; account/group cloudflared-spk; privilege defaults run-as package.
@@ -35,7 +35,7 @@ Previous inspection reported payload MD5 and binary SHA256 passed; original arch
 | Payload | binary only | licensing files added | retain licensing improvements |
 | DSM query | original builder invokes synopkg query | offline builder cannot | hardware validation |
 
-Resource and INFO differences reconfirmed directly against GitHub during this handover update. Other differences recorded from prior comparison. None of these corrections has been implemented by this documentation commit.
+Resource and INFO differences reconfirmed directly against GitHub during this handover update. Other differences recorded from prior comparison. Resource, INFO, token path, maintainer, icons and exact lifecycle restored in this milestone. Additional token checks deferred to isolated hardening. Portable builder and licensing additions retained. New regression tests pending execution.
 
 ## Evidence and test status
 0001 reported successful manual install, account provisioning, unit registration, Package Center start/stop/status, stop/start recovery, four ready QUIC connections under strict PQ, crash recovery after SIGKILL (~30 seconds, readiness HTTP 200), nonroot UID/GID with zero effective/permitted/inheritable capabilities, native-only cutover, five external HTTPS checks (responses/redirects, not full authenticated app tests). Curve preferences X25519MLKEM768 are not direct negotiated algorithm telemetry. Observed RAM Docker 54.55 MiB, standalone 32.41 MiB, SPK 31.77 MiB; uncontrolled comparison.
@@ -45,8 +45,8 @@ Resource and INFO differences reconfirmed directly against GitHub during this ha
 Package-owned executable/target directories and registered user unit permit persistence if package account compromised; token root:cloudflared-spk 0640 but writable parent allows replacement. AppArmor enabled but process unconfined; bounding set unrestricted; NoNewPrivileges configured but not independently confirmed in old kernel proc status. Investigate supported DSM privilege/resource mechanisms, protected parents, AppArmor, capabilities, seccomp and unit integrity. Do not add speculative root hooks, change DSM account database or global kernel settings. Never commit credentials, private hostnames, logs or recovery secrets. Full dependency notices and redistribution review outstanding. No public binary release before lifecycle/security/licensing gates. WARP/ICMP/IPv6 support not established.
 
 ## Build and next steps
-1. Archive exact sanitized original build source/config/icons and checksums; verify against original SPK.
-2. Correct existing 0002 branch, preserving runtime contract; add baseline regression tests.
+1. Completed: archive sanitized runtime configuration and checksums in reference/0001; original NAS-specific wrapper retained privately.
+2. Completed: restore runtime contract and add baseline regression tests; execute tests before declaring validated.
 3. Run python3 -m unittest discover -s tests -v and shell syntax checks. Fetch pinned official binary from https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-linux-amd64 into .cache/cloudflared; run python3 tools/build_spk.py --binary .cache/cloudflared. Verify deterministic builds and compare archive layout, metadata, modes and checksums. Expected experimental output dist/CloudflaredSPK-0.1.0-0002-x86_64-EXPERIMENTAL.spk plus SHA256 sidecar.
 4. Research incremental security hardening and validate each change separately.
 5. Verify DSM metadata query, no-token behavior, account/unit ownership, process privileges, readiness, strict PQ, external origins, stop/start, crash recovery and port conflicts.

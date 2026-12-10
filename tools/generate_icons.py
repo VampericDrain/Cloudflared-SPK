@@ -1,25 +1,28 @@
 #!/usr/bin/env python3
-"""Generate original package icons; Pillow required only to regenerate."""
+"""Reproduce the original 0001 package icons using only the standard library."""
+import struct
+import zlib
 from pathlib import Path
-from PIL import Image, ImageDraw
 
-out = Path(__file__).resolve().parents[1] / "packaging/icons"
-out.mkdir(exist_ok=True)
-im = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-d = ImageDraw.Draw(im)
-d.rounded_rectangle((40, 40, 984, 984), radius=208, fill="#20252e", outline="#383f49", width=18)
-d.ellipse((150, 250, 874, 774), outline="#59616e", width=16)
-d.ellipse((220, 165, 804, 859), outline="#3c4654", width=12)
-for x,y in [(183,384),(841,640),(512,165)]:
-    d.ellipse((x-24,y-24,x+24,y+24),fill="#ffb15a")
-# Original geometric cloud, intentionally not Cloudflare's trademark.
-d.ellipse((226, 378, 514, 666), fill="#ff9c45")
-d.ellipse((373, 269, 694, 590), fill="#ff9c45")
-d.ellipse((578, 414, 803, 639), fill="#ff9c45")
-d.rounded_rectangle((226, 482, 803, 670), radius=90, fill="#ff9c45")
-shield=[(512,470),(667,526),(646,678),(600,750),(512,808),(424,750),(378,678),(357,526)]
-d.polygon(shield,fill="#f5f7fa",outline="#20252e",width=14)
-d.rounded_rectangle((454,584,570,692),radius=20,fill="#20252e")
-d.arc((470,531,554,624),180,360,fill="#20252e",width=24)
-for size,name in [(64,"PACKAGE_ICON.PNG"),(256,"PACKAGE_ICON_256.PNG")]:
-    im.resize((size,size),Image.Resampling.LANCZOS).save(out/name)
+def chunk(k,d):
+    return struct.pack('>I',len(d))+k+d+struct.pack('>I',zlib.crc32(k+d)&0xffffffff)
+
+def icon(size):
+    rows=[]
+    for y in range(size):
+        row=bytearray([0])
+        for x in range(size):
+            u,v=x/size,y/size
+            c=(0,0,0,0)
+            if (u-.5)**2+(v-.5)**2<.22: c=(31,38,48,255)
+            if (u-.32)**2+(v-.53)**2<.025 or (u-.48)**2+(v-.39)**2<.043 or (u-.66)**2+(v-.51)**2<.031 or (.31<u<.69 and .50<v<.67): c=(255,139,35,255)
+            if .28<u<.72 and abs(v-.57)<.025: c=(255,255,255,255)
+            row.extend(c)
+        rows.append(row)
+    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',size,size,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(b''.join(rows)))+chunk(b'IEND',b'')
+
+if __name__ == "__main__":
+    out=Path(__file__).resolve().parents[1]/"packaging/icons"
+    out.mkdir(parents=True,exist_ok=True)
+    for size,name in [(64,"PACKAGE_ICON.PNG"),(256,"PACKAGE_ICON_256.PNG")]:
+        (out/name).write_bytes(icon(size))

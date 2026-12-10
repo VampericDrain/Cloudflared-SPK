@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import tarfile
+from generate_icons import icon
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = json.loads((ROOT / "upstream/cloudflared.json").read_text())
@@ -64,8 +65,8 @@ def build(binary, epoch=0):
     for name in ("conf/privilege", "conf/resource", "conf/systemd/pkguser-CloudflaredSPK.service",
                  "scripts/start-stop-status"):
         files[name] = ((pkg / name).read_bytes(), 0o755 if name.startswith("scripts/") else 0o644)
-    for name in ("PACKAGE_ICON.PNG", "PACKAGE_ICON_256.PNG"):
-        files[name] = ((pkg / "icons" / name).read_bytes(), 0o644)
+    for size, name in ((64, "PACKAGE_ICON.PNG"), (256, "PACKAGE_ICON_256.PNG")):
+        files[name] = (icon(size), 0o644)
     return archive(files, epoch)
 
 

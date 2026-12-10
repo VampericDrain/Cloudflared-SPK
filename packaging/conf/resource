@@ -1,4 +1,1 @@
-{
-  "systemd-unit": {},
-  "systemd-user-unit": {}
-}
+{"systemd-user-unit":{}}
