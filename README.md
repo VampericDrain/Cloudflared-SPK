@@ -37,3 +37,5 @@ The build is for private development only until redistribution notices, security
 - [Changelog](CHANGELOG.md)
 
 The project uses AI-assisted development; generated code requires human review, tests and clear evidence before release.
+
+The default release branch is `Stable`; active development takes place on `development/**` branches.
