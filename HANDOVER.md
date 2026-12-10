@@ -70,3 +70,6 @@ Real experimental SPK SHA256 (both builds): 4de35d57cdb7512430895a4e1a9e84d846c4
 Source-only preview approved. GitHub release publication requires maintainer UI if connector lacks release creation. No compiled asset to be attached.
 
 Default branch renamed from `main` to `Stable` after merge of PR #1. Target `Stable` for release tags and pull requests; CI uses the exact case-sensitive branch name.
+
+## 0003 development
+Maintainer reports publishing source-only 0002 preview. Branch development/v0.1.0-0003 based on Stable. Token preflight now rejects symlinks and nonregular files in addition to missing/empty/unreadable files. CI compares unchanged baseline unit/resources and checks packaged lifecycle against current source; tests cover invalid token types. This is not a TOCTOU or parent-integrity defense. No production changes; CI and hardware validation pending.
