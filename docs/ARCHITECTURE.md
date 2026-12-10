@@ -2,7 +2,7 @@
 
 ## Baseline reconstructed from successful private prototype
 
-- Identity: `CloudflaredSPK`, display name Cloudflared SPK, version 0.1.0-0001 tested; current source 0.1.0-0002. Older branded/nonstarting prototypes and standalone systemd approach are superseded.
+- Identity: `CloudflaredSPK`, display name Cloudflared SPK, version 0.1.0-0001 tested; current source 0.1.0-0003. Older branded/nonstarting prototypes and standalone systemd approach are superseded.
 - Package payload: upstream binary and licence information. Standard DSM paths, never volume-specific. No runtime dependency on Docker/Entware.
 - `conf/privilege`: package account `cloudflared-spk` with dynamically assigned IDs; DSM owns provisioning. `conf/resource`: systemd-user-unit worker only.
 - User unit copied into package home by DSM. Do not edit DSM-generated pkgctl unit or assume global systemctl lists user units. Lifecycle uses synosystemctl for the exact named unit, not process matching.
