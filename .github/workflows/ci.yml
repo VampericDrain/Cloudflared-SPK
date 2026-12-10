@@ -1,7 +1,7 @@
 name: Offline package validation
 on:
   push:
-    branches: [main, 'development/**']
+    branches: [Stable, 'development/**']
   pull_request:
 permissions:
   contents: read
