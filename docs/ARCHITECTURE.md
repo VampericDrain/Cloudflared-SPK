@@ -7,7 +7,7 @@
 - `conf/privilege`: package account `cloudflared-spk` with dynamically assigned IDs; DSM owns provisioning. `conf/resource`: systemd-user-unit worker only.
 - User unit copied into package home by DSM. Do not edit DSM-generated pkgctl unit or assume global systemctl lists user units. Lifecycle uses synosystemctl for the exact named unit, not process matching.
 - Unit keeps strict PQ, auto-update disabled, localhost metrics port 20247, restart always, 10s restart delay, 45s stop timeout, umask 0077 and NoNewPrivileges. Port conflicts need investigation. Active service is not equivalent to tunnel readiness.
-- Prototype token at package var/token, root:cloudflared-spk mode 0640. No token stored in source, artifact or arguments. Current script checks readability and nonempty size; regular-file and symlink rejection are planned hardening. No permissions changes to the existing deployment.
+- Prototype token at package var/token, root:cloudflared-spk mode 0640. No token stored in source, artifact or arguments. 0003 lifecycle preflight checks regular file, no final-component symlink, readability and nonempty size. This does not prevent races or writable-parent replacement. No permissions changes to the existing deployment.
 
 ## Official DSM research
 
