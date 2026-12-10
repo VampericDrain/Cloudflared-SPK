@@ -68,3 +68,5 @@ Commit 94a03f3: GitHub Actions run 48559832721 passed shell syntax and all 11 re
 Real experimental SPK SHA256 (both builds): 4de35d57cdb7512430895a4e1a9e84d846c4feb0e427031a22e513eb791403c0. Offline validation only; no public artifact, no DSM installation. Next: isolate credential validation and evaluate supported DSM hardening before hardware testing.
 
 Source-only preview approved. GitHub release publication requires maintainer UI if connector lacks release creation. No compiled asset to be attached.
+
+Default branch renamed from `main` to `Stable` after merge of PR #1. Target `Stable` for release tags and pull requests; CI uses the exact case-sensitive branch name.
