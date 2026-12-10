@@ -15,3 +15,24 @@ jobs:
           python-version: '3.12'
       - run: sh -n packaging/scripts/start-stop-status
       - run: python3 -m unittest discover -s tests -v
+      - name: Validate pinned real binary and reproducible SPK
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p .cache
+          curl --fail --location --retry 3 "$(python3 -c 'import json; print(json.load(open("upstream/cloudflared.json"))["url"])')" -o .cache/cloudflared
+          python3 tools/build_spk.py --binary .cache/cloudflared --output-dir /tmp/spk-first
+          python3 tools/build_spk.py --binary .cache/cloudflared --output-dir /tmp/spk-second
+          cmp /tmp/spk-first/*.spk /tmp/spk-second/*.spk
+          sha256sum /tmp/spk-first/*.spk
+          python3 - <<'PY'
+          import tarfile, pathlib, hashlib, io
+          root = pathlib.Path("reference/0001")
+          with tarfile.open(next(pathlib.Path("/tmp/spk-first").glob("*.spk"))) as t:
+              for name in ("conf/resource", "conf/privilege", "conf/systemd/pkguser-CloudflaredSPK.service", "scripts/start-stop-status"):
+                  assert t.extractfile(name).read() == (root / name).read_bytes(), name
+              payload = t.extractfile("package.tgz").read()
+              assert hashlib.md5(payload, usedforsecurity=False).hexdigest() in t.extractfile("INFO").read().decode()
+              with tarfile.open(fileobj=io.BytesIO(payload)) as p:
+                  assert p.extractfile("bin/cloudflared").read() == pathlib.Path(".cache/cloudflared").read_bytes()
+              print("Real binary, baseline runtime files and payload checksum verified")
+          PY
