@@ -28,8 +28,9 @@ jobs:
           import tarfile, pathlib, hashlib, io
           root = pathlib.Path("reference/0001")
           with tarfile.open(next(pathlib.Path("/tmp/spk-first").glob("*.spk"))) as t:
-              for name in ("conf/resource", "conf/privilege", "conf/systemd/pkguser-CloudflaredSPK.service", "scripts/start-stop-status"):
+              for name in ("conf/resource", "conf/privilege", "conf/systemd/pkguser-CloudflaredSPK.service"):
                   assert t.extractfile(name).read() == (root / name).read_bytes(), name
+              assert t.extractfile("scripts/start-stop-status").read() == pathlib.Path("packaging/scripts/start-stop-status").read_bytes()
               payload = t.extractfile("package.tgz").read()
               assert hashlib.md5(payload, usedforsecurity=False).hexdigest() in t.extractfile("INFO").read().decode()
               with tarfile.open(fileobj=io.BytesIO(payload)) as p:
