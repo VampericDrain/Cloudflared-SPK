@@ -1,0 +1,5 @@
+{
+  "defaults": {"run-as": "package"},
+  "username": "cloudflared-spk",
+  "groupname": "cloudflared-spk"
+}

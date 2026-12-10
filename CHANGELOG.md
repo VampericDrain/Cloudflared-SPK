@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0-0002 (unreleased, experimental)
+- Reconstruct hardware-tested 0001 package with original identifier, DSM user resource and exact unit settings.
+- Add SHA-256 pinned upstream verification, deterministic assembly, DSM payload MD5 and release checksum; package icons, lifecycle error messages and token prechecks.
+- Record historical evidence, security gaps, DSM application requirements and roadmap.
+- Offline mock/packaging tests; actual 0002 install, hardening, upgrade, reboot and uninstall unverified.
+
+## 0.1.0-0001 (private prototype, not published)
+- Installed and verified native, unprivileged, strict-PQ connector through DSM package system. Native-only deployment and crash recovery passed; reboot/upgrade/uninstall not tested.
