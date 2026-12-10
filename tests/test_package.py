@@ -47,7 +47,7 @@ class PackageTest(unittest.TestCase):
                 "conf/systemd/pkguser-CloudflaredSPK.service", "scripts/start-stop-status"})
             self.assertEqual(tf.getmember("scripts/start-stop-status").mode, 0o755)
             info = tf.extractfile("INFO").read().decode()
-            for field in ('package="CloudflaredSPK"', 'version="0.1.0-0002"', 'arch="x86_64"',
+            for field in ('package="CloudflaredSPK"', 'version="0.1.0-0003"', 'arch="x86_64"',
                           'os_min_ver="7.0-40761"', 'ctl_stop="yes"'):
                 self.assertIn(field, info)
             inner = tf.extractfile("package.tgz").read()
@@ -74,10 +74,10 @@ class PackageTest(unittest.TestCase):
     def test_exact_baseline_contract(self):
         baseline = b.ROOT / "reference/0001"
         with tarfile.open(fileobj=io.BytesIO(self.fixture_build())) as tf:
-            for name in ("conf/resource", "conf/privilege", "conf/systemd/pkguser-CloudflaredSPK.service", "scripts/start-stop-status"):
+            for name in ("conf/resource", "conf/privilege", "conf/systemd/pkguser-CloudflaredSPK.service"):
                 self.assertEqual(tf.extractfile(name).read(), (baseline / name).read_bytes())
             actual = tf.extractfile("INFO").read().decode().splitlines()[:-1]
-            expected = (baseline / "INFO").read_text().replace("0.1.0-0001", "0.1.0-0002").splitlines()[:-1]
+            expected = (baseline / "INFO").read_text().replace("0.1.0-0001", "0.1.0-0003").splitlines()[:-1]
             self.assertEqual(actual, expected)
             for name, digest in [("PACKAGE_ICON.PNG", "a73f146a6f8ea4642d1667049249b99ca12ae2c16d471f12494d2774b4d7bca5"), ("PACKAGE_ICON_256.PNG", "114f96d6320af23d62eefe86c4dd50284220564696dbb3ffc1a6f87c0a447444")]:
                 self.assertEqual(hashlib.sha256(tf.extractfile(name).read()).hexdigest(), digest)
@@ -113,15 +113,37 @@ class LifecycleTest(unittest.TestCase):
         self.assertEqual(self.run_action("start").returncode, 1)
         self.assertFalse(self.calls.exists())
 
-    def test_empty_token_refused_and_legacy_symlink_behavior(self):
+    def test_empty_token_and_symlink_refused(self):
         self.token.touch()
         self.assertEqual(self.run_action("start").returncode, 1)
         self.token.unlink()
         target = self.root / "other"
         target.write_text("mock-fixture")
         self.token.symlink_to(target)
-        self.assertEqual(self.run_action("start").returncode, 0)
-        self.assertTrue(self.calls.exists())
+        self.assertEqual(self.run_action("prestart").returncode, 1)
+        self.assertEqual(self.run_action("start").returncode, 1)
+        self.assertFalse(self.calls.exists())
+
+    def test_nonregular_token_refused(self):
+        for kind in ("directory", "fifo"):
+            with self.subTest(kind=kind):
+                if kind == "directory":
+                    self.token.mkdir()
+                else:
+                    os.mkfifo(self.token)
+                self.assertEqual(self.run_action("prestart").returncode, 1)
+                self.assertEqual(self.run_action("start").returncode, 1)
+                self.assertFalse(self.calls.exists())
+                if kind == "directory":
+                    self.token.rmdir()
+                else:
+                    self.token.unlink()
+
+    def test_dangling_symlink_refused(self):
+        self.token.symlink_to(self.root / "missing")
+        self.assertEqual(self.run_action("prestart").returncode, 1)
+        self.assertEqual(self.run_action("start").returncode, 1)
+        self.assertFalse(self.calls.exists())
 
     def test_start_stop_only_own_unit(self):
         self.token.write_text("mock-fixture-not-a-real-token")
