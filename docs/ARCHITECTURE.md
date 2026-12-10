@@ -4,10 +4,10 @@
 
 - Identity: `CloudflaredSPK`, display name Cloudflared SPK, version 0.1.0-0001 tested; current source 0.1.0-0002. Older branded/nonstarting prototypes and standalone systemd approach are superseded.
 - Package payload: upstream binary and licence information. Standard DSM paths, never volume-specific. No runtime dependency on Docker/Entware.
-- `conf/privilege`: package account `cloudflared-spk` with dynamically assigned IDs; DSM owns provisioning. `conf/resource`: systemd-unit and systemd-user-unit workers.
+- `conf/privilege`: package account `cloudflared-spk` with dynamically assigned IDs; DSM owns provisioning. `conf/resource`: systemd-user-unit worker only.
 - User unit copied into package home by DSM. Do not edit DSM-generated pkgctl unit or assume global systemctl lists user units. Lifecycle uses synosystemctl for the exact named unit, not process matching.
 - Unit keeps strict PQ, auto-update disabled, localhost metrics port 20247, restart always, 10s restart delay, 45s stop timeout, umask 0077 and NoNewPrivileges. Port conflicts need investigation. Active service is not equivalent to tunnel readiness.
-- Prototype token at package var/token, root:cloudflared-spk mode 0640. No token stored in source, artifact or arguments. New script checks readable, nonempty regular non-symlink file; this check is not a defence against a compromised package user or TOCTOU races. No permissions changes to the existing deployment.
+- Prototype token at package var/token, root:cloudflared-spk mode 0640. No token stored in source, artifact or arguments. Current script checks readability and nonempty size; regular-file and symlink rejection are planned hardening. No permissions changes to the existing deployment.
 
 ## Official DSM research
 
