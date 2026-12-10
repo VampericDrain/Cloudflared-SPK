@@ -1,6 +1,6 @@
 # Security policy
 
-Experimental prototype 0001 is privately deployed; 0002 is an unvalidated revision. No public binary release until the security and lifecycle gates pass.
+Experimental prototype 0001 is privately deployed; 0002 is offline-validated but not hardware-validated. No public binary release until the security and lifecycle gates pass.
 
 ## Controls and limitations
 
