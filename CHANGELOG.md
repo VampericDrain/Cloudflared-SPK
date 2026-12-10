@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-0003 (unreleased)
+- Reject symlink, nonregular, empty, missing or unreadable token files during prestart/start.
+- Preserve DSM service identity and controller behavior; expand negative regression tests.
+- This preflight does not prevent races, writable-parent replacement or direct service startup bypass. Hardware validation pending.
+
 ## 0.1.0-0002 (Developer Preview 1, source only)
 - Restore exact tested 0001 runtime configuration from original SPK; archive sanitized reference and checksums.
 - Remove untested system resource and network dependency; restore fixed token path, original maintainer and icons. Defer stricter token checks to isolated hardening.
