@@ -3,14 +3,14 @@
 Updated: 2026-12-10. Maintain this file with every milestone. Distinguish observed hardware results, offline tests, proposed changes and unverified assumptions.
 
 ## Project and branch
-Independent unofficial AI-assisted native Synology DSM Cloudflare Tunnel package, Apache-2.0. No Vampyrse branding. Repository: VampericDrain/Cloudflared-SPK. Development branch: development/v0.1.0-0002. Previous source commit: 6c84091ff587459c7426bee80496eb2b00863703. Source-only developer preview approved; production upgrade and binary distribution remain unauthorized. Baseline correction milestone: source restored to the tested runtime contract; offline validation passed.
+Independent unofficial AI-assisted native Synology DSM Cloudflare Tunnel package, Apache-2.0. No Vampyrse branding. Repository: VampericDrain/Cloudflared-SPK. Development branch: development/v0.1.0-0003. Previous source commit: 6c84091ff587459c7426bee80496eb2b00863703. Source-only developer preview approved; production upgrade and binary distribution remain unauthorized. Baseline correction milestone: source restored to the tested runtime contract; offline validation passed.
 
 ## Authoritative baseline
 Private working 0.1.0-0001 on DS3615xs, DSM 7.1.1-42962 Update 10, x86_64, kernel 3.10.108, glibc 2.26, systemd 219. Original build script and working SPK supplied by maintainer; previous static inspection reported matching configuration, icons and checksums. Preserve originals privately until sanitized baseline source is archived. Do not reconstruct proven runtime behavior from older notes.
 
 Recorded original SPK SHA256: 57d93a31813a2b2a6658281824e4ec6a01d2db470fa0f5b48098a22610b763ad
 Pinned upstream cloudflared 2026.12.0 linux-amd64 SHA256: 55a73f40dfac9bee4a3bde83d8e8ff9364ba35816c4921adca949dc4fb9ba3ef
-Previous inspection reported payload MD5 and binary SHA256 passed; original archive 20,070,400 bytes and binary 40,420,102 bytes. Original archive and binary SHA256 and payload MD5 independently rechecked against supplied SPK on 2026-12-10.
+Previous inspection reported payload MD5 and binary SHA256 passed; original archive 20,070,400 bytes and binary 40,420,102 bytes. Original artifact checks are historical reports; independent verification against the original bytes is outstanding.
 
 ## Protected runtime contract
 - Package ID CloudflaredSPK; account/group cloudflared-spk; privilege defaults run-as package.
@@ -60,10 +60,10 @@ Package-owned executable/target directories and registered user unit permit pers
 UI pages: Overview, Connections, Configuration, Security, Public hostnames, Logs, Diagnostics, Updates, About. Original resizable accessible dark/light interface; DSM server-side authentication and admin authorization for operations, CSRF protection, no shell interpolation or returned tokens. Distinguish remote ingress from local configuration; tunnel token is not account API access.
 
 ## Working conventions
-Use GitHub as source of truth; compare before edits; prefer small verified changes and preserve original working implementation. User performs hardware testing. Provide combined copy-paste commands with purpose, risk, expected result and rollback; wait for results. Avoid repeated audits. For legacy NAS SCP use uppercase -O (SFTP unsupported); keep private connection details out of public repository. Update this handover after every milestone with commit, tests, blockers and next action. See README, CHANGELOG, SECURITY and docs/ARCHITECTURE.md, COMPATIBILITY.md, ROADMAP.md, TESTING.md.
+Use GitHub as source of truth; compare before edits; prefer small verified changes and preserve original working implementation. User performs hardware testing. Provide combined copy-paste commands with purpose, risk, expected result and rollback; wait for results. Avoid repeated audits. Keep private connection details out of public repository. Update this handover after every milestone with commit, tests, blockers and next action. See README, CHANGELOG, SECURITY and docs/ARCHITECTURE.md, COMPATIBILITY.md, ROADMAP.md, TESTING.md.
 
 ## Validation update — 2026-12-10
-Commit 94a03f3: GitHub Actions run 48559832721 passed shell syntax and all 11 regression tests (Python 3.12). Original supplied SPK independently rechecked: archive SHA256, payload MD5, embedded binary SHA256 and both icon digests match reference. CI commit f5dcba2 adds real pinned upstream binary build twice, byte comparison and payload/runtime checks; run 48563866366 passed all 11 tests and both real builds; byte comparison, pinned binary and runtime reference checks passed. No artifacts published or NAS changes. Local Git clone blocked by DNS; use CI for exact checkout validation.
+Commit 94a03f3: GitHub Actions run 48559832721 passed shell syntax and all 11 regression tests (Python 3.12). CI verifies repository reference fixtures, not the provenance of the original supplied SPK. CI commit f5dcba2 adds real pinned upstream binary build twice, byte comparison and payload/runtime checks; run 48563866366 passed all 11 tests and both real builds; byte comparison, pinned binary and runtime reference checks passed. No artifacts published or NAS changes. Use CI for exact checkout validation.
 
 Real experimental SPK SHA256 (both builds): 4de35d57cdb7512430895a4e1a9e84d846c4feb0e427031a22e513eb791403c0. Offline validation only; no public artifact, no DSM installation. Next: isolate credential validation and evaluate supported DSM hardening before hardware testing.
 
@@ -72,4 +72,4 @@ Source-only preview approved. GitHub release publication requires maintainer UI 
 Default branch renamed from `main` to `Stable` after merge of PR #1. Target `Stable` for release tags and pull requests; CI uses the exact case-sensitive branch name.
 
 ## 0003 development
-Maintainer reports publishing source-only 0002 preview. Branch development/v0.1.0-0003 based on Stable. Token preflight now rejects symlinks and nonregular files in addition to missing/empty/unreadable files. CI compares unchanged baseline unit/resources and checks packaged lifecycle against current source; tests cover invalid token types. This is not a TOCTOU or parent-integrity defense. No production changes; CI and hardware validation pending.
+Maintainer reports publishing source-only 0002 preview. Branch development/v0.1.0-0003 based on Stable. Token preflight now rejects symlinks and nonregular files in addition to missing/empty/unreadable files. CI compares unchanged baseline unit/resources and checks packaged lifecycle against current source; tests cover invalid token types. This is not a TOCTOU or parent-integrity defense. No production changes; Initial 0003 code CI run 48566078722 passed; hardware validation pending.
