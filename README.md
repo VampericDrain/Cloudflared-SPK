@@ -2,7 +2,7 @@
 
 An independent, unofficial, AI-assisted native Cloudflare Tunnel package for Synology DSM. Not affiliated with, endorsed by, or sponsored by Cloudflare or Synology. Original project code is Apache-2.0 licensed; upstream software has its own notices.
 
-**Status:** private prototype 0.1.0-0001 was successfully deployed and tested on one DS3615xs running DSM 7.1.1-42962 Update 10. This source revision, **0.1.0-0002**, reconstructs that working package and adds offline checks, error handling and original icons. It is experimental and has not been installed on DSM. Do not upgrade a production connector with it yet.
+**Status: Developer Preview 1 — v0.1.0-0002 (source only).** All 11 offline regression tests and two identical real SPK builds passed. The previous 0001 prototype was tested on DS3615xs with DSM 7.1.1; 0002 has not been installed on DSM. Do not deploy to production. No compiled SPK is distributed.
 
 ## Design
 
