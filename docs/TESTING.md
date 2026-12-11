@@ -17,3 +17,21 @@ The existing 0001 production package shares identity with 0003. Installing this 
 ## Troubleshooting
 
 No token: check readable, nonempty regular file, no symlink, approved owner/group/mode; don't print file. Service state unknown: inspect only this package's DSM user unit using supported tools, not global unit list alone. Not ready: verify loopback metrics, DNS/connectivity, port conflict and sanitized error context. No PQ negotiation evidence: do not infer cipher from status or curve preferences. Avoid dumping process environment, service argv with credentials or raw diagnostics.
+
+## 0003 acceptance record (all hardware gates pending)
+
+Use a disposable DSM installation and independent tunnel. Record exact commit, SPK SHA256, DSM build, architecture, kernel, systemd version, date, pass/fail and sanitized evidence for each gate. Never include tokens, private hostnames or raw process environments.
+
+| Gate | Required evidence |
+|---|---|
+| Offline build | Green CI for exact candidate, identical real builds, pinned upstream digest |
+| Original provenance | Independently compare private original SPK bytes with recorded hashes and runtime reference; do not upload original publicly |
+| Offline installation | Install without internet access; no unexpected installation-time network activity |
+| Lifecycle | Package Center install/start/stop/status; invalid-token refusal; restart and crash recovery |
+| Identity and containment | Nonroot UID/GID, capability sets, actual unit and executable ownership, parent permissions, AppArmor status; document unresolved persistence risks |
+| Network | Loopback metrics, readiness, strict PQ flag and actual connection protocol; no unsupported cipher claims; check port conflict and registration requirements |
+| Recovery | Reboot, upgrade preserving credentials, uninstall cleanup and tested rollback with independent fallback |
+| DSM review | Security Advisor and Antivirus Essential where available; inspect package-related errors, AppArmor denials and core dumps; record unavailable checks explicitly |
+| Release | Review deprecated INFO fields (including legacy thirdparty), dependency notices and redistribution rights; no public binary until approved |
+
+Reference: [Synology publication review](https://help.synology.com/developer-guide/appendix/publication_review.html). This is a project acceptance checklist, not Synology certification. Do not change port registration, legacy metadata or runtime permissions solely to satisfy a checklist without compatibility testing.
