@@ -1,6 +1,6 @@
 # Cloudflared-SPK — development handover
 
-Updated: 2026-12-10. Maintain this file with every milestone. Distinguish observed hardware results, offline tests, proposed changes and unverified assumptions.
+Updated: 2026-12-11. Maintain this file with every milestone. Distinguish observed hardware results, offline tests, proposed changes and unverified assumptions.
 
 ## Project and branch
 Independent unofficial AI-assisted native Synology DSM Cloudflare Tunnel package, Apache-2.0. No Vampyrse branding. Repository: VampericDrain/Cloudflared-SPK. Development branch: development/v0.1.0-0003. Previous source commit: 6c84091ff587459c7426bee80496eb2b00863703. Source-only developer preview approved; production upgrade and binary distribution remain unauthorized. Baseline correction milestone: source restored to the tested runtime contract; offline validation passed.
@@ -73,3 +73,6 @@ Default branch renamed from `main` to `Stable` after merge of PR #1. Target `Sta
 
 ## 0003 development
 Maintainer reports publishing source-only 0002 preview. Branch development/v0.1.0-0003 based on Stable. Token preflight now rejects symlinks and nonregular files in addition to missing/empty/unreadable files. CI compares unchanged baseline unit/resources and checks packaged lifecycle against current source; tests cover invalid token types. This is not a TOCTOU or parent-integrity defense. No production changes; Initial 0003 code CI run 48566078722 passed; hardware validation pending.
+
+## 2026-12-11 recovery regression milestone
+CI run 48566385036 passed at prior documentation tip d600270. Commit ec2aa2e adds bounded mock lifecycle execution (5 seconds) and verifies stop/status/prestop/log remain available with an invalid token; no runtime changes. Synology official systemd-user-unit documentation reconfirmed DSM copies user units into package home and requires synosystemctl for lifecycle; worker available since 7.0-40761. This is not a guarantee of protected unit ownership. Privilege documentation could not be retrieved during this review; defer ownership and sandbox changes pending supported mechanism and disposable DSM testing. Original SPK provenance remains unverified. New test CI pending at time of writing.
