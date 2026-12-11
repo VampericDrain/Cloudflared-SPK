@@ -106,7 +106,7 @@ class LifecycleTest(unittest.TestCase):
     def run_action(self, action, state="", result=0):
         env = dict(os.environ, SYNOPKG_PKGVAR=str(self.root), CALLS=str(self.calls),
                    STATE=state, RESULT=str(result))
-        return subprocess.run(["sh", str(self.script), action], env=env, capture_output=True)
+        return subprocess.run(["sh", str(self.script), action], env=env, capture_output=True, timeout=5)
 
     def test_missing_token_refuses_start(self):
         self.assertEqual(self.run_action("prestart").returncode, 1)
@@ -154,6 +154,16 @@ class LifecycleTest(unittest.TestCase):
         self.assertEqual(self.run_action("stop").returncode, 0)
         self.assertEqual(self.calls.read_text().splitlines(), [
             "start pkguser-CloudflaredSPK.service", "stop pkguser-CloudflaredSPK.service"])
+
+    def test_recovery_actions_independent_of_token(self):
+        self.token.symlink_to(self.root / "missing")
+        self.assertEqual(self.run_action("stop").returncode, 0)
+        self.assertEqual(self.run_action("status", "inactive").returncode, 3)
+        for action in ("prestop", "log", ""):
+            self.assertEqual(self.run_action(action).returncode, 1 if not action else 0)
+        self.assertEqual(self.calls.read_text().splitlines(), [
+            "stop pkguser-CloudflaredSPK.service",
+            "get-active-status pkguser-CloudflaredSPK.service"])
 
     def test_status_mapping(self):
         for state, expected in [("active",0),("inactive",3),("failed",1),("activating",4),("",4)]:
