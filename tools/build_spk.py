@@ -46,11 +46,28 @@ def verify(binary):
         raise ValueError("Invalid x86_64 little-endian ELF")
 
 
+def validate_info(template):
+    """Refuse ambiguous version or pre-existing payload checksum fields."""
+    fields = {}
+    for line in template.splitlines():
+        key, sep, value = line.partition("=")
+        key = key.strip()
+        if not sep or not key or key in fields:
+            raise ValueError("Malformed or duplicate INFO field")
+        fields[key] = value
+    if fields.get("version") != f'"{VERSION}"':
+        raise ValueError("INFO version does not match builder")
+    if "checksum" in fields:
+        raise ValueError("INFO template must not contain checksum")
+
+
 def build(binary, epoch=0):
     verify(binary)
     if not 0 <= epoch <= 4294967295:
         raise ValueError("SOURCE_DATE_EPOCH outside gzip range")
     pkg = ROOT / "packaging"
+    template = (pkg / "INFO.template").read_text().rstrip()
+    validate_info(template)
     payload = archive({
         "bin/cloudflared": (binary, 0o755),
         "licenses/cloudflared-LICENSE": ((ROOT / "upstream/LICENSE").read_bytes(), 0o644),
@@ -58,7 +75,7 @@ def build(binary, epoch=0):
     }, epoch, compressed=True)
     # DSM's MD5 payload checksum is a format requirement, not a security signature.
     checksum = hashlib.md5(payload, usedforsecurity=False).hexdigest()
-    info = (pkg / "INFO.template").read_text().rstrip() + f'\nchecksum="{checksum}"\n'
+    info = template + f'\nchecksum="{checksum}"\n'
     files = {"INFO": (info.encode(), 0o644), "package.tgz": (payload, 0o644),
              "LICENSE": ((ROOT / "LICENSE").read_bytes(), 0o644)}
     # Explicit allowlist: no secrets, configs or uncontrolled directories.
