@@ -123,6 +123,16 @@ class PackageTest(unittest.TestCase):
                                  usedforsecurity=False).hexdigest()
             self.assertEqual(checksums, [f'checksum="{digest}"'])
 
+    def test_info_template_validation(self):
+        template = (b.ROOT / "packaging/INFO.template").read_text().rstrip()
+        b.validate_info(template)
+        for invalid in (template + '\nversion="0.1.0-0003"',
+                        template + '\nchecksum="fake"',
+                        template + '\nmalformed',
+                        template.replace(b.VERSION, "0.0.0-0000")):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                b.validate_info(invalid)
+
     def test_invalid_epoch(self):
         with patch.dict(b.PIN, sha256=hashlib.sha256(self.binary).hexdigest()):
             for epoch in (-1, 4294967296):
