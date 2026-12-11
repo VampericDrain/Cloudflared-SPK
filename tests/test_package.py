@@ -82,6 +82,24 @@ class PackageTest(unittest.TestCase):
             for name, digest in [("PACKAGE_ICON.PNG", "a73f146a6f8ea4642d1667049249b99ca12ae2c16d471f12494d2774b4d7bca5"), ("PACKAGE_ICON_256.PNG", "114f96d6320af23d62eefe86c4dd50284220564696dbb3ffc1a6f87c0a447444")]:
                 self.assertEqual(hashlib.sha256(tf.extractfile(name).read()).hexdigest(), digest)
 
+    def test_archive_member_safety_and_metadata(self):
+        with tarfile.open(fileobj=io.BytesIO(self.fixture_build())) as outer:
+            for archive in (outer, tarfile.open(fileobj=io.BytesIO(
+                    outer.extractfile("package.tgz").read()), mode="r:gz")):
+                with self.subTest(archive=archive.name):
+                    members = archive.getmembers()
+                    self.assertEqual(len(members), len({m.name for m in members}))
+                    for member in members:
+                        self.assertFalse(member.name.startswith("/"))
+                        self.assertNotIn("..", member.name.split("/"))
+                        self.assertTrue(member.isfile() or member.isdir())
+                        self.assertEqual((member.uid, member.gid, member.mtime), (0, 0, 0))
+                        self.assertIn(member.mode, (0o644, 0o755))
+                        if member.isdir():
+                            self.assertEqual(member.mode, 0o755)
+                if archive is not outer:
+                    archive.close()
+
     def test_invalid_epoch(self):
         with patch.dict(b.PIN, sha256=hashlib.sha256(self.binary).hexdigest()):
             with self.assertRaises(ValueError):
