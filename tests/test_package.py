@@ -100,10 +100,34 @@ class PackageTest(unittest.TestCase):
                 if archive is not outer:
                     archive.close()
 
+    def test_nonzero_epoch_reproducibility_and_metadata(self):
+        for epoch in (1, 1700000000, 4294967295):
+            with self.subTest(epoch=epoch), patch.dict(
+                    b.PIN, sha256=hashlib.sha256(self.binary).hexdigest()):
+                first = b.build(self.binary, epoch)
+                self.assertEqual(first, b.build(self.binary, epoch))
+                with tarfile.open(fileobj=io.BytesIO(first)) as outer:
+                    self.assertTrue(all(m.mtime == epoch for m in outer))
+                    inner = outer.extractfile("package.tgz").read()
+                    self.assertEqual(struct.unpack("<I", inner[4:8])[0], epoch)
+                    with tarfile.open(fileobj=io.BytesIO(inner), mode="r:gz") as payload:
+                        self.assertTrue(all(m.mtime == epoch for m in payload))
+
+    def test_version_and_checksum_metadata_unique(self):
+        with tarfile.open(fileobj=io.BytesIO(self.fixture_build())) as outer:
+            fields = outer.extractfile("INFO").read().decode().splitlines()
+            versions = [line for line in fields if line.startswith("version=")]
+            self.assertEqual(versions, [f'version="{b.VERSION}"'])
+            checksums = [line for line in fields if line.startswith("checksum=")]
+            digest = hashlib.md5(outer.extractfile("package.tgz").read(),
+                                 usedforsecurity=False).hexdigest()
+            self.assertEqual(checksums, [f'checksum="{digest}"'])
+
     def test_invalid_epoch(self):
         with patch.dict(b.PIN, sha256=hashlib.sha256(self.binary).hexdigest()):
-            with self.assertRaises(ValueError):
-                b.build(self.binary, -1)
+            for epoch in (-1, 4294967296):
+                with self.subTest(epoch=epoch), self.assertRaises(ValueError):
+                    b.build(self.binary, epoch)
 
 
 class LifecycleTest(unittest.TestCase):
