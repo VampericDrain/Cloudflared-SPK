@@ -133,6 +133,24 @@ class PackageTest(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 b.validate_info(invalid)
 
+    def test_info_literal_values_and_contract(self):
+        template = (b.ROOT / "packaging/INFO.template").read_text().rstrip()
+        invalid = [
+            template + '\n bad="value"',
+            template + '\nbad-key="value"',
+            template + '\nextra=unquoted',
+            template + '\nextra="$(echo unsafe)"',
+            template + '\nextra="value" trailing',
+            template.replace('arch="x86_64"', 'arch="noarch"'),
+            template.replace('package="CloudflaredSPK"', 'package="Other"'),
+            template.replace('ctl_stop="yes"', 'ctl_stop="no"'),
+            template.replace('precheckstartstop="yes"', 'precheckstartstop="no"'),
+            template.replace('os_min_ver="7.0-40761"', 'os_min_ver="7.0-1"'),
+        ]
+        for candidate in invalid:
+            with self.subTest(candidate=candidate), self.assertRaises(ValueError):
+                b.validate_info(candidate)
+
     def test_invalid_epoch(self):
         with patch.dict(b.PIN, sha256=hashlib.sha256(self.binary).hexdigest()):
             for epoch in (-1, 4294967296):
