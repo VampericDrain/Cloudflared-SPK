@@ -48,75 +48,19 @@ def verify(binary):
 
 
 def validate_info(template):
-    """Refuse ambiguous version or pre-existing payload checksum fields."""
+    """Validate the project's deliberately narrow literal INFO template."""
     fields = {}
-    for line in template.splitlines():
+    for line in template.split("\n"):
         key, sep, value = line.partition("=")
-        # Our checked-in template uses only literal double-quoted values.
-        # Do not accept shell syntax, control characters or ambiguous keys.
         if (not sep or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key)
-                or not re.fullmatch(r'"[^"\\#!/usr/bin/env python3
-"""Offline, deterministic experimental DSM package builder."""
-import argparse
-import gzip
-import hashlib
-import io
-import json
-import os
-import re
-from pathlib import Path, PurePosixPath
-import tarfile
-from generate_icons import icon
-
-ROOT = Path(__file__).resolve().parents[1]
-PIN = json.loads((ROOT / "upstream/cloudflared.json").read_text())
-VERSION = "0.1.0-0003"
-
-
-def archive(files, epoch=0, compressed=False):
-    """Write a USTAR archive with explicit directories and normalized metadata."""
-    out = io.BytesIO()
-    dirs = {str(p) for name in files for p in PurePosixPath(name).parents if str(p) != "."}
-    with tarfile.open(fileobj=out, mode="w", format=tarfile.USTAR_FORMAT) as tf:
-        for name in sorted(dirs):
-            info = tarfile.TarInfo(name)
-            info.type = tarfile.DIRTYPE
-            info.mode = 0o755
-            info.mtime = epoch
-            tf.addfile(info)
-        for name, (content, mode) in sorted(files.items()):
-            info = tarfile.TarInfo(name)
-            info.mode, info.size, info.mtime = mode, len(content), epoch
-            tf.addfile(info, io.BytesIO(content))
-    raw = out.getvalue()
-    if compressed:
-        gz = io.BytesIO()
-        with gzip.GzipFile(filename="", mode="wb", fileobj=gz, mtime=epoch, compresslevel=9) as f:
-            f.write(raw)
-        return gz.getvalue()
-    return raw
-
-
-def verify(binary):
-    if hashlib.sha256(binary).hexdigest() != PIN["sha256"]:
-        raise ValueError("Pinned upstream SHA256 mismatch; no SPK produced")
-    if len(binary) < 64 or binary[:6] != b"\x7fELF\x02\x01" or binary[18:20] != b"\x3e\x00":
-        raise ValueError("Invalid x86_64 little-endian ELF")
-
-
-def validate_info(template):
-    """Refuse ambiguous version or pre-existing payload checksum fields."""
-    fields = {}
-    for line in template.splitlines():
-        key, sep, value = line.partition("=")
-\x00-\x1f\x7f]*"', value)
+                or not re.fullmatch(r'"[^"\\$\x60\x00-\x1f\x7f]*"', value)
                 or key in fields):
             raise ValueError("Malformed or duplicate INFO field")
         fields[key] = value
     for key, expected in {"package": "CloudflaredSPK", "arch": "x86_64",
                           "os_min_ver": "7.0-40761", "ctl_stop": "yes",
                           "precheckstartstop": "yes"}.items():
-        if fields.get(key) != f\'"{expected}"\':
+        if fields.get(key) != f'"{expected}"':
             raise ValueError(f"INFO {key} does not match package contract")
     if fields.get("version") != f'"{VERSION}"':
         raise ValueError("INFO version does not match builder")
