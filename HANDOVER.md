@@ -1,5 +1,7 @@
 # Cloudflared-SPK — development handover
 
+16 December 2026 AWST — Owner-approved local-first archive and Git history rules proposed for documentation review; see [CONTRIBUTING.md](CONTRIBUTING.md). Native Git history audit, verified archive coverage, scoped selective consolidation and owner-only remote deletion are required before cleanup. No source changes, runtime tests, release or deployment performed by this documentation update.
+
 Updated: 2026-12-11. Maintain this file with every milestone. Distinguish observed hardware results, offline tests, proposed changes and unverified assumptions.
 
 ## Project and branch
