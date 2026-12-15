@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.1.0-0003 (unreleased)
+
+- 16 December 2026 — Document local-first archive and verified selective history consolidation rules; documentation only, no release or runtime change.
 - Reject symlink, nonregular, empty, missing or unreadable token files during prestart/start.
 - Preserve DSM service identity and controller behavior; expand negative regression tests.
 - This preflight does not prevent races, writable-parent replacement or direct service startup bypass. Hardware validation pending.
